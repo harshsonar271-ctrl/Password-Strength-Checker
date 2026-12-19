@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Checker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1d4ed8, #38bdf8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 430px;
+            text-align: center;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+        }
+
+        h2 {
+            color: #0f172a;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .input-group {
+            position: relative;
+            margin: 15px 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 45px 13px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+        }
+
+        .toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .strength-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        #strength-text {
+            font-weight: bold;
+            font-size: 16px;
+            margin: 12px 0;
+        }
+
+        .checklist {
+            text-align: left;
+            list-style: none;
+            padding: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 2;
+            color: #64748b;
+        }
+
+        .pass {
+            color: #059669;
+            font-weight: 600;
+        }
+
+        #warning-box {
+            display: none;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin: 12px 0;
+        }
+
+        .tips {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        .tips p {
+            margin: 7px 0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .generate {
+            background: #2563eb;
+            color: white;
+        }
+
+        .copy {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        @media (max-width: 400px) {
+            .card {
+                padding: 20px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h2>🔒 Password Checker</h2>
+
+    <p class="subtitle">
+        Check your password strength and generate secure passwords.
+    </p>
+
+    <div class="input-group">
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter your password..."
+            oninput="checkPassword()"
+            autocomplete="new-password"
+        >
+
+        <button
+            class="toggle-btn"
+            type="button"
+            onclick="toggleVisibility()"
+            aria-label="Show or hide password"
+        >👁️</button>
+
+    </div>
+
+    <div class="strength-info">
+        <span>Password Strength</span>
+        <span id="percentage">0%</span>
+    </div>
+
+    <div class="bar-bg">
+        <div class="bar-fill" id="bar"></div>
+    </div>
+
+    <div id="strength-text">
+        Enter a password to check
+    </div>
+
+    <div id="warning-box">
+        ⚠️ This is a common password and easy to guess!
+    </div>
+
+    <ul class="checklist">
+
+        <li id="chk-length">❌ At least 12 characters</li>
+
+        <li id="chk-upper">❌ Uppercase letter (A-Z)</li>
+
+        <li id="chk-lower">❌ Lowercase letter (a-z)</li>
+
+        <li id="chk-number">❌ Number (0-9)</li>
+
+        <li id="chk-symbol">❌ Special character (!@#$%)</li>
+
+    </ul>
+
+    <div class="tips">
+
+        <strong>💡 Password Security Tips</strong>
+
+        <p>✔ Use at least 12 characters.</p>
+
+        <p>✔ Avoid names and birth dates.</p>
+
+        <p>✔ Never reuse passwords.</p>
+
+        <p>✔ Use a unique password for every account.</p>
+
+    </div>
+
+    <div class="actions">
+
+        <button
+            class="btn generate"
+            onclick="generatePassword()"
+            type="button"
+        >
+            ⚡ Generate Strong
+        </button>
+
+        <button
+            class="btn copy"
+            onclick="copyPassword()"
+            type="button"
+            id="copy-btn"
+        >
+            📋 Copy
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+// SHOW / HIDE PASSWORD
+
+function toggleVisibility() {
+
+    const input = document.getElementById("password");
+
+    input.type =
+        input.type === "password" ? "text" : "password";
+
+}
+
+
+// UPDATE CHECKLIST
+
+function updateCheck(id, passed, message) {
+
+    const element = document.getElementById(id);
+
+    element.textContent =
+        (passed ? "✅ " : "❌ ") + message;
+
+    element.className = passed ? "pass" : "";
+
+}
+
+
+// CHECK PASSWORD STRENGTH
+
+function checkPassword() {
+
+    const pwd = document.getElementById("password").value;
+
+    const bar = document.getElementById("bar");
+
+    const text = document.getElementById("strength-text");
+
+    const percentage = document.getElementById("percentage");
+
+    const warning = document.getElementById("warning-box");
+
+
+    const hasLength = pwd.length >= 12;
+
+    const hasUpper = /[A-Z]/.test(pwd);
+
+    const hasLower = /[a-z]/.test(pwd);
+
+    const hasNumber = /[0-9]/.test(pwd);
+
+    const hasSymbol = /[^A-Za-z0-9]/.test(pwd);
+
+
+    updateCheck("chk-length", hasLength, "At least 12 characters");
+
+    updateCheck("chk-upper", hasUpper, "Uppercase letter (A-Z)");
+
+    updateCheck("chk-lower", hasLower, "Lowercase letter (a-z)");
+
+    updateCheck("chk-number", hasNumber, "Number (0-9)");
+
+    updateCheck("chk-symbol", hasSymbol, "Special character");
+
+
+    warning.style.display = "none";
+
+
+    if (!pwd) {
+
+        bar.style.width = "0%";
+
+        percentage.textContent = "0%";
+
+        text.textContent = "Enter a password to check";
+
+        text.style.color = "#334155";
+
+        return;
+
+    }
+
+
+    // COMMON PASSWORD CHECK
+
+    const commonPasswords = [
+        "123456",
+        "password",
+        "12345678",
+        "qwerty",
+        "abc123",
+        "111111",
+        "admin",
+        "welcome"
+    ];
+
+
+    const isCommon = commonPasswords.includes(pwd.toLowerCase());
+
+
+    // SCORE CALCULATION
+
+    let score = 0;
+
+    if (hasLength) score++;
+
+    if (hasUpper) score++;
+
+    if (hasLower) score++;
+
+    if (hasNumber) score++;
+
+    if (hasSymbol) score++;
+
+
+    if (isCommon) {
+
+        score = 0;
+
+        warning.style.display = "block";
+
+    }
+
+
+    const percent = Math.round((score / 5) * 100);
+
+    percentage.textContent = percent + "%";
+
+    bar.style.width = percent + "%";
+
+
+    // STRENGTH RESULT
+
+    if (score <= 2) {
+
+        bar.style.backgroundColor = "#ef4444";
+
+        text.textContent = "Weak 🔴";
+
+        text.style.color = "#ef4444";
+
+    }
+
+    else if (score <= 4) {
+
+        bar.style.backgroundColor = "#f59e0b";
+
+        text.textContent = "Medium 🟡";
+
+        text.style.color = "#d97706";
+
+    }
+
+    else {
+
+        bar.style.backgroundColor = "#10b981";
+
+        text.textContent = "Strong 🟢";
+
+        text.style.color = "#059669";
+
+    }
+
+}
+
+
+// SECURE RANDOM NUMBER GENERATOR
+
+function randomIndex(max) {
+
+    const limit = Math.floor(4294967296 / max) * max;
+
+    const values = new Uint32Array(1);
+
+    let number;
+
+    do {
+
+        crypto.getRandomValues(values);
+
+        number = values[0];
+
+    } while (number >= limit);
+
+    return number % max;
+
+}
+
+
+// GENERATE STRONG PASSWORD
+
+function generatePassword() {
+
+    const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    const lower = "abcdefghijklmnopqrstuvwxyz";
+
+    const numbers = "0123456789";
+
+    const symbols = "!@#$%^&*_-+=";
+
+    const all = upper + lower + numbers + symbols;
+
+
+    let password = [
+
+        upper[randomIndex(upper.length)],
+
+        lower[randomIndex(lower.length)],
+
+        numbers[randomIndex(numbers.length)],
+
+        symbols[randomIndex(symbols.length)]
+
+    ];
+
+
+    while (password.length < 16) {
+
+        password.push(all[randomIndex(all.length)]);
+
+    }
+
+
+    // SHUFFLE PASSWORD
+
+    for (let i = password.length - 1; i > 0; i--) {
+
+        const j = randomIndex(i + 1);
+
+        [password[i], password[j]] =
+            [password[j], password[i]];
+
+    }
+
+
+    const input = document.getElementById("password");
+
+    input.value = password.join("");
+
+    input.type = "password";
+
+    checkPassword();
+
+}
+
+
+// COPY PASSWORD
+
+async function copyPassword() {
+
+    const pwd = document.getElementById("password").value;
+
+    const btn = document.getElementById("copy-btn");
+
+
+    if (!pwd) {
+
+        alert("Please enter or generate a password first!");
+
+        return;
+
+    }
+
+
+    try {
+
+        await navigator.clipboard.writeText(pwd);
+
+        btn.textContent = "✅ Copied!";
+
+        setTimeout(() => {
+
+            btn.textContent = "📋 Copy";
+
+        }, 1500);
+
+    }
+
+    catch (error) {
+
+        alert("Clipboard access failed. Please use Live Server.");
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
